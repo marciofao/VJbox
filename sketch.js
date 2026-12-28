@@ -5,6 +5,8 @@ let videoApollo11;
 let currentVideo;
 let playing = true;
 let matrix = new Array(GRID_SIZE).fill(0);
+let lastTapTime = 0;
+let lastTapTile = 0;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -81,18 +83,64 @@ function keyReleased() {
       currentVideo.pause();
     }
   } else if (key === "0") {
-    currentVideo = currentVideo === videoApollo
-      ? videoApollo11
-      : videoApollo;
-    currentVideo.loop();
+    switchVideo();
   } else if (/^[1-9]$/.test(key)) {
-    const number = Number(key);
-    matrix[number] = matrix[number] < 5
-      ? matrix[number] + 1
-      : 0;
+    cycleTile(Number(key));
   }
 
   return false;
+}
+
+function mousePressed() {
+  handlePointer(mouseX, mouseY);
+  return false;
+}
+
+function touchStarted() {
+  handlePointer(touchX, touchY);
+  return false;
+}
+
+function handlePointer(x, y) {
+  const tile = getTileAt(x, y);
+  if (tile === 0) {
+    return;
+  }
+
+  const now = Date.now();
+  if (tile === lastTapTile && now - lastTapTime < 300) {
+    switchVideo();
+    lastTapTime = 0;
+    lastTapTile = 0;
+  } else {
+    cycleTile(tile);
+    lastTapTime = now;
+    lastTapTile = tile;
+  }
+}
+
+function getTileAt(x, y) {
+  const column = Math.floor(x / (width / 3));
+  const row = Math.floor(y / (height / 3));
+
+  if (column < 0 || column > 2 || row < 0 || row > 2) {
+    return 0;
+  }
+
+  return 7 - row * 3 + column;
+}
+
+function cycleTile(number) {
+  matrix[number] = matrix[number] < 5
+    ? matrix[number] + 1
+    : 0;
+}
+
+function switchVideo() {
+  currentVideo = currentVideo === videoApollo
+    ? videoApollo11
+    : videoApollo;
+  currentVideo.loop();
 }
 
 function drawGrid() {
