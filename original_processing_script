@@ -1,0 +1,106 @@
+import processing.video.*;
+Movie daVez, v0, v1;
+boolean tocando = true; 
+boolean jaApertado = false;
+boolean keyup = false;
+int tam = 11;
+int matriz[] = new int[tam];
+int nkey = 0;
+
+
+
+void setup () {  
+  size(640, 360); //esta funÃ§ao cria width, height
+  v0 = new Movie(this, "psy1.mp4");
+  v1 = new Movie(this, "psy2.mp4");
+  v1.loop();
+  v0.loop();
+  daVez = v0;
+  //daVez.loop();
+  daVez.volume(0);
+  //preenche vetor matriz
+  for(int a = 0; a<tam; a++){
+    matriz[a]=0;
+  }
+}
+void draw () {
+  
+    if (daVez.available() == true) {
+      daVez.read();
+      daVez.volume(0);
+    }
+  image(daVez, 0, 0, width, height);
+  int l3 = width/3; //largura dividido por 3
+  int h3 = height/3; //altura dividida por 3
+  if (keyup && key == ' '){  //espaÃ§o apertado
+    if(jaApertado == false){ //ja viu apertado antes
+      if (tocando == true){ // quando tocando verdadeiro
+         tocando = false;
+       //  daVez.pause();
+      } else { // quando tocando falso 
+        tocando = true;
+        daVez.loop();
+      }
+      jaApertado = false;
+    } 
+  }
+  //redesenha os retangulos
+    des_retangulos(l3,h3);
+  if(keyup && key == '0'){
+         /// daVez.pause();
+          if(daVez == v0)
+            {daVez = v1;}
+            else{daVez = v0;}
+          daVez.loop();
+  }
+  
+  //reseta o flag keyup (botÃ£o solto)
+  keyup = false;
+}
+
+void keyReleased(){
+  keyup = true;
+  if  (Character.isDigit(key)){ // entra somente se numero for pressionado
+    nkey = (int) key - 48; //converte para int o char key (-48 pois Ã© o valor de 0 em ascii)
+    println(nkey); //imprime no console
+    if(matriz[nkey]<5){
+      matriz[nkey]++; //vai ate 3
+    }else{
+      matriz[nkey]=0; //maior que 3 vira zero
+    }
+  }
+}
+
+void des_retangulos(int w3, int h3){
+  int lin=0,col=0;
+  for(int i = 1; i<tam; i++){
+    switch(i){
+    case 1: lin=h3*2;col=0; break;
+    case 2: lin=h3*2;col=w3; break;
+    case 3: lin=h3*2;col=w3*2; break;
+    case 4: lin=h3;col=0; break;
+    case 5: lin=h3;col=w3; break;
+    case 6: lin=h3;col=w3*2; break;
+    case 7: lin=0;col=0; break;
+    case 8: lin=0;col=w3; break;
+    case 9: lin=0;col=w3*2; break;
+    }
+    
+    switch (matriz[i]){
+      case 1: fill(255,0,0); break; //red
+      case 2: fill(0,255,0); break; //green
+      case 3: fill(0,0,255); break; //blue
+    }
+    
+    if(matriz[i]>0){
+      noStroke();
+      rect(col,lin,w3,h3);
+    }
+    if(matriz[i]==4){
+      image(v0, col, lin, w3, h3);
+    }
+    if(matriz[i]==5){
+      image(v1, col, lin, w3, h3);
+    }
+  }
+}
