@@ -57,6 +57,19 @@ function setup() {
 
   function fadeInstructionPopup() {
     const popup = document.getElementById("instruction-popup");
+    const countdown = popup.querySelector(".countdown");
+    let seconds = 5;
+
+    countdown.textContent = seconds;
+    const countdownInterval = window.setInterval(() => {
+      seconds -= 1;
+      countdown.textContent = seconds;
+
+      if (seconds === 1) {
+        window.clearInterval(countdownInterval);
+      }
+    }, 1000);
+
     window.setTimeout(() => {
       popup.classList.add("fade-out");
     }, 5000);
