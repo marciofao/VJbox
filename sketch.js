@@ -1,8 +1,20 @@
 const GRID_SIZE = 11;
+const VIDEO_FILES = [
+  "apollo.mp4",
+  "apollo11.mp4",
+  "artemis1.mp4",
+  "artemis2.mp4",
+  "artemis3.mp4",
+  "artemis4.mp4",
+  "artemis5.mp4",
+  "china.mkv",
+  "china1.mkv",
+  "china2.mkv"
+];
 
-let videoApollo;
-let videoApollo11;
+let videos = [];
 let currentVideo;
+let currentVideoIndex = 0;
 let playing = true;
 let matrix = new Array(GRID_SIZE).fill(0);
 let lastTapTime = 0;
@@ -13,22 +25,15 @@ function setup() {
   requestFullscreenOnLoad();
   fadeInstructionPopup();
 
-  videoApollo = createVideo([
-    "apollo.webm",
-    "apollo.mp4"
-  ]);
-  videoApollo11 = createVideo([
-    "apollo11.webm",
-    "apollo11.mp4"
-  ]);
-
-  for (const video of [videoApollo, videoApollo11]) {
+  videos = VIDEO_FILES.map((file) => {
+    const video = createVideo(file);
     video.hide();
     video.volume(0);
     video.elt.muted = true;
     video.elt.playsInline = true;
     video.loop();
-  }
+    return video;
+  });
 
   function requestFullscreenOnLoad() {
     if (document.fullscreenElement) {
@@ -75,7 +80,7 @@ function setup() {
     }, 5000);
   }
 
-  currentVideo = videoApollo;
+  currentVideo = videos[currentVideoIndex];
 }
 
 function windowResized() {
@@ -144,15 +149,16 @@ function getTileAt(x, y) {
 }
 
 function cycleTile(number) {
-  matrix[number] = matrix[number] < 5
+  const finalState = 3 + videos.length;
+  matrix[number] = matrix[number] < finalState
     ? matrix[number] + 1
     : 0;
 }
 
 function switchVideo() {
-  currentVideo = currentVideo === videoApollo
-    ? videoApollo11
-    : videoApollo;
+  currentVideo.pause();
+  currentVideoIndex = (currentVideoIndex + 1) % videos.length;
+  currentVideo = videos[currentVideoIndex];
   currentVideo.loop();
 }
 
@@ -188,10 +194,16 @@ function drawGrid() {
     } else if (state === 3) {
       fill(0, 0, 255);
       rect(x, y, cellWidth, cellHeight);
-    } else if (state === 4) {
-      image(videoApollo, x, y, cellWidth, cellHeight);
-    } else if (state === 5) {
-      image(videoApollo11, x, y, cellWidth, cellHeight);
+    } else if (state >= 4) {
+      const video = videos[state - 4];
+      ensureVideoLooping(video);
+      image(video, x, y, cellWidth, cellHeight);
     }
+  }
+}
+
+function ensureVideoLooping(video) {
+  if (video.elt.paused) {
+    video.loop();
   }
 }
